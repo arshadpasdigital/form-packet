@@ -27,8 +27,7 @@ export type ArticleContent = {
 export const SITE = {
   name: "FormPack",
   url: "https://www.formpack.online",
-  email: "support@formpack.app",
-  author: "FormPack Editorial Team",
+  email: "support@formpack.online",
   updatedAt: "2026-10-20",
 } as const
 
@@ -864,7 +863,7 @@ export const sitePages = {
       {
         question: "Who runs FormPack?",
         answer:
-          "FormPack is maintained by a small editorial and engineering team. Contact support@formpack.app for corrections, privacy requests, or partnership questions.",
+          "FormPack is operated by its owner. Some site guides are drafted with AI and published without a human fact-check. Contact support@formpack.online for corrections, privacy requests, or partnership questions.",
       },
       {
         question: "Can I suggest a guide?",
@@ -922,7 +921,7 @@ export const sitePages = {
       {
         heading: "Your choices and rights",
         paragraphs: [
-          "You can use the tools without creating an account. You can block or delete cookies through your browser. If you are in a region with data-protection rights, you can contact support@formpack.app to ask about access, correction, or deletion of any personal data the site holds about you.",
+          "You can use the tools without creating an account. You can block or delete cookies through your browser. If you are in a region with data-protection rights, you can contact support@formpack.online to ask about access, correction, or deletion of any personal data the site holds about you.",
           "Because the site does not receive your documents, a request about a processed file usually cannot be fulfilled by FormPack: the file was never on a FormPack server.",
         ],
       },
@@ -941,7 +940,7 @@ export const sitePages = {
       {
         heading: "Changes and contact",
         paragraphs: [
-          "This policy may be updated when the site's features or advertising arrangements change. The date at the top of the page shows the latest revision. Questions can be sent to support@formpack.app.",
+          "This policy may be updated when the site's features or advertising arrangements change. The date at the top of the page shows the latest revision. Questions can be sent to support@formpack.online.",
         ],
       },
     ],
@@ -964,7 +963,7 @@ export const sitePages = {
       {
         question: "How do I request deletion of data?",
         answer:
-          "Email support@formpack.app with the request. Because documents are never uploaded, there is usually no stored file to delete.",
+          "Email support@formpack.online with the request. Because documents are never uploaded, there is usually no stored file to delete.",
       },
     ],
     sources: [
@@ -990,7 +989,7 @@ export const sitePages = {
       {
         heading: "Email",
         paragraphs: [
-          "Reach the maintainer at support@formpack.app. Include the page URL and the exact instruction you are checking so the response can be specific.",
+          "Reach the maintainer at support@formpack.online. Include the page URL and the exact instruction you are checking so the response can be specific.",
         ],
       },
       {
@@ -1124,7 +1123,7 @@ export const sitePages = {
       {
         heading: "Changes and contact",
         paragraphs: [
-          "These terms may be updated when the service changes. The date on the page shows the latest revision. Questions can be sent to support@formpack.app.",
+          "These terms may be updated when the service changes. The date on the page shows the latest revision. Questions can be sent to support@formpack.online.",
         ],
       },
     ],
@@ -1132,7 +1131,7 @@ export const sitePages = {
       {
         question: "Can I use FormPack for a commercial service?",
         answer:
-          "The tools are intended for personal application preparation. Contact support@formpack.app before using the site as part of a commercial service.",
+          "The tools are intended for personal application preparation. Contact support@formpack.online before using the site as part of a commercial service.",
       },
       {
         question: "Are the guides legal or official advice?",
@@ -1145,9 +1144,9 @@ export const sitePages = {
   editorial: {
     title: "Editorial Policy",
     description:
-      "How FormPack researches, writes, reviews, and updates its file-preparation guides.",
+      "How FormPack creates and corrects its AI-drafted file-preparation guides.",
     intro: [
-      "FormPack publishes practical guides about application file requirements. This page explains how the content is produced and how corrections are handled.",
+      "FormPack publishes practical guides about application file requirements. The guides are drafted with AI and currently go live without human fact-checking. This page explains that limitation and how to report corrections.",
     ],
     sections: [
       {
@@ -1157,25 +1156,21 @@ export const sitePages = {
         ],
       },
       {
-        heading: "How we research",
-        bullets: [
-          "Start with the official notice or portal instruction for the application.",
-          "Record the exact values, units, and filename rules rather than paraphrasing them.",
-          "Separate measured requirements from visual checks that need human judgment.",
-          "Link to the official source where one is available.",
-          "Avoid presenting a generic preset as an authority-approved rule.",
+        heading: "How the guides are made",
+        paragraphs: [
+          "Guides are drafted with AI. A person does not currently fact-check each draft before publication, so details may be inaccurate or out of date. Do not use a FormPack guide as the source of an application requirement.",
         ],
       },
       {
-        heading: "How we review",
+        heading: "Verification status",
         paragraphs: [
-          "Guides are reviewed for accuracy, clarity, and consistency with the tool's actual behaviour. A guide should say what the tool can measure, what it cannot measure, and what the applicant still needs to check.",
+          "The guides have not been systematically checked against current official notices. Before acting, open the notice for your exact application cycle and copy its requirements. We will update this policy if a human verification process is introduced.",
         ],
       },
       {
         heading: "Updates and corrections",
         paragraphs: [
-          "Each guide shows the date it was last updated. When a portal changes a requirement, the guide is revised. If you find an error, send the page URL, the current official instruction, and the source to support@formpack.app.",
+          "If you find an error, send the page URL, the current official instruction, and a link to its source to support@formpack.online. A correction report does not mean the guide has already been independently checked.",
         ],
       },
       {
@@ -1195,12 +1190,12 @@ export const sitePages = {
       {
         question: "Who writes the guides?",
         answer:
-          "The FormPack editorial and engineering team writes and reviews the guides, using official application instructions as the primary source.",
+          "FormPack guides are drafted with AI and are currently published without human fact-checking. They may contain outdated or incorrect information. Always use the current official notice as the authority, and send corrections to support@formpack.online.",
       },
       {
         question: "How do I report an error?",
         answer:
-          "Email support@formpack.app with the page URL and the correct official instruction. Include a link to the source if you have one.",
+          "Email support@formpack.online with the page URL and the correct official instruction. Include a link to the source if you have one.",
       },
       {
         question: "Do advertisers influence the content?",
@@ -1254,7 +1249,7 @@ export const sitePages = {
       {
         heading: "More information",
         paragraphs: [
-          "For details about how Google uses information from sites that use its services, see https://policies.google.com/technologies/partner-sites. Questions can be sent to support@formpack.app.",
+          "For details about how Google uses information from sites that use its services, see https://policies.google.com/technologies/partner-sites. Questions can be sent to support@formpack.online.",
         ],
       },
     ],

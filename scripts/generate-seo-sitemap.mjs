@@ -7,26 +7,8 @@ const siteUrl = (
   ""
 )
 const lastModified = "2026-10-20"
-const source = fs.readFileSync(
-  new URL("../src/seo-data.ts", import.meta.url),
-  "utf8"
-)
-const slugs = [...source.matchAll(/slug:\s*"([^"]+)"/g)].map(
-  (match) => match[1]
-)
-const presetSource = fs.readFileSync(
-  new URL("../src/exam-families.ts", import.meta.url),
-  "utf8"
-)
-const presetSlugs = [...presetSource.matchAll(/slug:\s*"([^"]+)"/g)].map(
-  (match) => match[1]
-)
 const paths = [
   "/",
-  "/presets",
-  ...presetSlugs.map((slug) => `/presets/${slug}`),
-  "/guides",
-  ...slugs.map((slug) => `/guides/${slug}`),
   "/photo-compressor",
   "/pdf-compressor",
   "/batch",

@@ -345,8 +345,10 @@ export const examPresets: ExamPreset[] = [
   },
 ]
 
-export function getExamPreset(slug: string) {
-  return examPresets.find((preset) => preset.slug === slug)
+// Preset values are withdrawn until they have been checked against
+// cycle-specific official notices; never prefill them into a user tool.
+export function getExamPreset(_slug: string): undefined {
+  return undefined
 }
 
 export function presetFieldHref(preset: ExamPreset, field: PresetField) {

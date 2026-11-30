@@ -29,7 +29,6 @@ import {
 
 import {
   ActionLink,
-  AdSlot,
   ArticleBlock,
   ArticleBody,
   CheckLine,
@@ -53,7 +52,6 @@ import {
   getExamFamilyForExam,
 } from "@/exam-families"
 import {
-  examPresets,
   getExamPreset,
   presetFieldHref,
   type ExamPreset,
@@ -68,7 +66,6 @@ import {
 } from "@/data"
 import { usePack } from "@/pack-store"
 import { useFix } from "@/fix-store"
-import { adSlots } from "@/lib/ads"
 import { track } from "@/lib/analytics"
 import { normalizeImageFile, normalizeImageFiles } from "@/lib/heic"
 import {
@@ -95,11 +92,12 @@ function buildRuleQuery(values: Record<string, string | undefined>) {
 export function PhotoCompressorPage() {
   const { t } = useI18n()
   const initialSearch = new URLSearchParams(window.location.search)
-  const searchMin = initialSearch.get("min") ?? ""
-  const searchMax = initialSearch.get("max") ?? ""
-  const searchWidth = initialSearch.get("w") ?? ""
-  const searchHeight = initialSearch.get("h") ?? ""
-  const searchFormat = initialSearch.get("format")
+  const isWithdrawnPresetLink = initialSearch.has("preset")
+  const searchMin = isWithdrawnPresetLink ? "" : (initialSearch.get("min") ?? "")
+  const searchMax = isWithdrawnPresetLink ? "" : (initialSearch.get("max") ?? "")
+  const searchWidth = isWithdrawnPresetLink ? "" : (initialSearch.get("w") ?? "")
+  const searchHeight = isWithdrawnPresetLink ? "" : (initialSearch.get("h") ?? "")
+  const searchFormat = isWithdrawnPresetLink ? null : initialSearch.get("format")
   const searchFit = initialSearch.get("fit")
   const presetSlug = initialSearch.get("preset") ?? undefined
   const preset = presetSlug ? getExamPreset(presetSlug) : undefined
@@ -287,7 +285,6 @@ export function PhotoCompressorPage() {
           </div>
         </div>
 
-        <AdSlot slot={adSlots.toolTop} className="mb-6" />
 
         <div className="grid grid-cols-[minmax(0,1.08fr)_minmax(22rem,.92fr)] gap-px border border-[var(--border)] bg-[var(--border)] max-[50rem]:grid-cols-1">
           <section
@@ -638,7 +635,6 @@ export function PhotoCompressorPage() {
           className="tool-article"
         />
 
-        <AdSlot slot={adSlots.toolBottom} className="mt-6" />
       </section>
     </>
   )
@@ -687,8 +683,9 @@ function uniqueOutputName(
 export function BatchPage() {
   const { t } = useI18n()
   const initialSearch = new URLSearchParams(window.location.search)
-  const searchMin = initialSearch.get("min") ?? ""
-  const searchMax = initialSearch.get("max") ?? ""
+  const isWithdrawnPresetLink = initialSearch.has("preset")
+  const searchMin = isWithdrawnPresetLink ? "" : (initialSearch.get("min") ?? "")
+  const searchMax = isWithdrawnPresetLink ? "" : (initialSearch.get("max") ?? "")
   const searchWidth = initialSearch.get("w") ?? ""
   const searchHeight = initialSearch.get("h") ?? ""
   const searchFormat = initialSearch.get("format")
@@ -1263,6 +1260,7 @@ export function FileCheckerPage() {
   const { t } = useI18n()
   const initialSearch = new URLSearchParams(window.location.search)
   const initialPresetSlug = initialSearch.get("preset")
+  const isWithdrawnPresetLink = Boolean(initialPresetSlug)
   const initialFieldKind = initialSearch.get("field")
   const initialPreset = initialPresetSlug
     ? getExamPreset(initialPresetSlug)
@@ -1280,24 +1278,19 @@ export function FileCheckerPage() {
           ? "JPG"
           : (initialField?.format ?? "JPG"),
     minKb:
-      initialSearch.get("min") ??
+      (isWithdrawnPresetLink ? "" : initialSearch.get("min")) ??
       (initialField ? String(initialField.minKb) : ""),
     maxKb:
-      initialSearch.get("max") ??
+      (isWithdrawnPresetLink ? "" : initialSearch.get("max")) ??
       (initialField ? String(initialField.maxKb) : ""),
     width:
-      initialSearch.get("w") ??
+      (isWithdrawnPresetLink ? "" : initialSearch.get("w")) ??
       (initialField ? String(initialField.width ?? "") : ""),
     height:
-      initialSearch.get("h") ??
+      (isWithdrawnPresetLink ? "" : initialSearch.get("h")) ??
       (initialField ? String(initialField.height ?? "") : ""),
     maxPages: initialSearch.get("pages") ?? "",
   })
-  const [presetValue, setPresetValue] = useState(
-    initialPreset && initialField
-      ? `${initialPreset.slug}:${initialField.kind}`
-      : "",
-  )
   const [picked, setPicked] = useState<CheckedFile | null>(null)
   const [result, setResult] = useState<CheckResult | null>(null)
   const [checking, setChecking] = useState(false)
@@ -1305,25 +1298,6 @@ export function FileCheckerPage() {
 
   const updateRule = (changes: Partial<CheckRule>) => {
     setRule((current) => ({ ...current, ...changes }))
-    setPresetValue("")
-    setResult(null)
-  }
-
-  const applyPreset = (value: string) => {
-    setPresetValue(value)
-    if (!value) return
-    const [slug, kind] = value.split(":")
-    const preset = getExamPreset(slug)
-    const field = preset?.fields.find((item) => item.kind === kind)
-    if (!field) return
-    setRule({
-      format: field.format,
-      minKb: String(field.minKb),
-      maxKb: String(field.maxKb),
-      width: String(field.width ?? ""),
-      height: String(field.height ?? ""),
-      maxPages: "",
-    })
     setResult(null)
   }
 
@@ -1388,13 +1362,6 @@ export function FileCheckerPage() {
     })
   }
 
-  const presetOptions = examPresets.flatMap((preset) =>
-    preset.fields.map((field) => ({
-      value: `${preset.slug}:${field.kind}`,
-      label: `${preset.exam} — ${field.label}`,
-    })),
-  )
-
   const ruleHref = `/file-checker?${buildRuleQuery({
     format: rule.format,
     min: rule.minKb,
@@ -1402,8 +1369,6 @@ export function FileCheckerPage() {
     w: rule.width,
     h: rule.height,
     pages: rule.maxPages,
-    preset: presetValue ? presetValue.split(":")[0] : undefined,
-    field: presetValue ? presetValue.split(":")[1] : undefined,
   })}`
 
   const measuredPass = result
@@ -1531,21 +1496,10 @@ export function FileCheckerPage() {
               </h2>
             </div>
 
-            <label className="mt-5 grid gap-2 text-[.78rem] font-semibold text-[var(--muted)]">
-              {t("checker.preset")}
-              <select
-                value={presetValue}
-                onChange={(event) => applyPreset(event.target.value)}
-                className="min-h-12 w-full rounded border border-[var(--border)] bg-[var(--surface)] px-3 py-[.7rem] text-base font-normal text-[var(--ink)] outline-0 focus:border-[var(--focus)] focus:outline-2 focus:outline-[color-mix(in_oklch,var(--focus)_28%,transparent)]"
-              >
-                <option value="">{t("checker.custom")}</option>
-                {presetOptions.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <p className="mt-5 text-sm text-[var(--muted)]">
+              Exam presets are paused while their current requirements are
+              verified. Enter the values shown on the official notice below.
+            </p>
 
             <label className="mt-5 grid gap-2 text-[.78rem] font-semibold text-[var(--muted)]">
               {t("checker.format")}
@@ -1871,7 +1825,6 @@ export function PdfCompressorPage() {
           </div>
         </div>
 
-        <AdSlot slot={adSlots.toolTop} className="mb-6" />
 
         <div className="grid grid-cols-[minmax(0,1.08fr)_minmax(22rem,.92fr)] gap-px border border-[var(--border)] bg-[var(--border)] max-[50rem]:grid-cols-1">
           <section
@@ -2153,7 +2106,6 @@ export function PdfCompressorPage() {
           className="tool-article"
         />
 
-        <AdSlot slot={adSlots.toolBottom} className="mt-6" />
       </section>
     </>
   )
@@ -2292,7 +2244,6 @@ export function PhotoToPdfPage() {
           </div>
         </div>
 
-        <AdSlot slot={adSlots.toolTop} className="mb-6" />
 
         <div className="grid grid-cols-[minmax(0,1.08fr)_minmax(22rem,.92fr)] gap-px border border-[var(--border)] bg-[var(--border)] max-[50rem]:grid-cols-1">
           <section
@@ -2595,7 +2546,6 @@ export function PhotoToPdfPage() {
           className="tool-article"
         />
 
-        <AdSlot slot={adSlots.toolBottom} className="mt-6" />
       </section>
     </>
   )
@@ -3800,43 +3750,32 @@ export function PresetsPage() {
   return (
     <PageFrame
       title="Exam file presets"
-      intro="Start with the photo, signature, and document values commonly published for your exam. Confirm every value against the current official notice."
+      intro="Exam presets are temporarily unavailable while their cycle-specific requirements are checked against official notices."
       seo={{
         title: "Exam photo and signature presets | FormPack",
         description:
-          "Compare photo, signature, thumb impression, and declaration rules for SSC, bank, railway, and NTA exam families.",
+          "Exam presets are temporarily unavailable while FormPack checks their requirements against official notices.",
         path: "/presets",
+        robots: "noindex,follow",
       }}
     >
-      <div className="guide-grid">
-        {examFamilies.map((family) => (
-          <Link
-            className="guide-card"
-            key={family.slug}
-            to="/presets/$slug"
-            params={{ slug: family.slug }}
-          >
-            <span className="guide-card-audience">
-              {family.exams.length} exams
-            </span>
-            <h2>{family.name}</h2>
-            <p>{family.description}</p>
-            <ul className="preset-fields">
-              {family.exams.map((exam) => (
-                <li key={exam.slug}>
-                  <strong>{exam.exam}:</strong> {exam.summary}
-                </li>
-              ))}
-            </ul>
-            <span className="text-link">Open preset →</span>
-          </Link>
-        ))}
-      </div>
-      <p className="preset-disclaimer">
-        These presets are a preparation reference, not an official approval.
-        Exam requirements can change between cycles. Always open the current
-        notice before submitting.
-      </p>
+      <section>
+        <h2>Use the current application notice</h2>
+        <p>
+          Earlier preset values may not match the current application cycle.
+          We have withdrawn them from use until each value can be checked
+          against its exact official notice. Do not rely on an older FormPack
+          preset for an application.
+        </p>
+        <p>
+          You can still prepare a file by entering the format, size, and
+          dimensions shown on the official form.
+        </p>
+        <div className="guide-cta-actions">
+          <ActionLink to="/prepare">Enter your requirements</ActionLink>
+          <ActionLink to="/quick-tools" secondary>Open quick tools</ActionLink>
+        </div>
+      </section>
     </PageFrame>
   )
 }
@@ -3846,6 +3785,42 @@ export function PresetPage() {
   const family = getExamFamily(slug)
 
   if (!family) return <NotFoundPage />
+
+  return (
+    <PageFrame
+      title={`${family.name} preset paused`}
+      intro="This exam preset has been withdrawn while its current-cycle requirements are checked against official notices."
+      seo={{
+        title: `${family.name} preset paused | FormPack`,
+        description:
+          "This preset is temporarily unavailable while FormPack checks current-cycle requirements against official notices.",
+        path: `/presets/${family.slug}`,
+        robots: "noindex,follow",
+      }}
+    >
+      <section>
+        <h2>Use the current official notice</h2>
+        <p>
+          Previously listed values may be outdated or incorrect. Copy the
+          requirements from the notice for your exact application cycle, then
+          enter them in FormPack's preparation tools.
+        </p>
+        <ul>
+          {family.sources.map((source) => (
+            <li key={source.url}>
+              <a href={source.url} rel="noopener noreferrer" target="_blank">
+                {source.label} (official site)
+              </a>
+            </li>
+          ))}
+        </ul>
+        <div className="guide-cta-actions">
+          <ActionLink to="/prepare">Enter your requirements</ActionLink>
+          <ActionLink to="/quick-tools" secondary>Open quick tools</ActionLink>
+        </div>
+      </section>
+    </PageFrame>
+  )
 
   const familyPath = `/presets/${family.slug}`
   const guideSlugs = [
@@ -3861,7 +3836,6 @@ export function PresetPage() {
         url: `${SITE_URL}${familyPath}`,
         datePublished: family.updatedAt,
         dateModified: family.updatedAt,
-        author: { "@type": "Organization", name: SITE.author },
         publisher: {
           "@type": "Organization",
           name: SITE.name,
@@ -4125,13 +4099,20 @@ export function GuideIndexPage() {
   return (
     <PageFrame
       title="Application file checklists and guides"
-      intro="Use these focused checklists to translate a portal's upload rule into measurable checks and a final human review."
+      intro="AI-drafted checklists and explainers for common file-preparation tasks. Verify every requirement with the current official instructions."
+      seo={{
+        title: "Application file checklists and guides | FormPack",
+        description:
+          "AI-drafted FormPack guides are not human fact-checked and may be inaccurate or outdated.",
+        path: "/guides",
+        robots: "noindex,follow",
+      }}
     >
       <div className="guide-index-intro">
         <p>
-          FormPack is a local, browser-based utility. These guides explain
-          common requirements without pretending that a generic preset can
-          replace the current instructions from an official portal.
+          These guides are drafted with AI and published without human
+          fact-checking. They may be inaccurate or outdated. Use the current
+          official instructions for your exact application cycle.
         </p>
       </div>
       <div className="guide-grid">
@@ -4170,7 +4151,6 @@ export function GuidePage() {
         url: `${SITE_URL}${guidePath}`,
         datePublished: guide.updatedAt,
         dateModified: guide.updatedAt,
-        author: { "@type": "Organization", name: SITE.author },
         publisher: {
           "@type": "Organization",
           name: SITE.name,
@@ -4222,15 +4202,25 @@ export function GuidePage() {
         description: guide.description,
         path: guidePath,
         type: "article",
+        robots: "noindex,follow",
         jsonLd,
       }}
     >
       <article className="guide-article">
         <div className="guide-article-meta">
           <span>{guide.audience}</span>
-          <span>By {SITE.author}</span>
+          <span>AI-drafted; not human fact-checked</span>
           <span>Last updated {formatDate(guide.updatedAt)}</span>
         </div>
+        <aside
+          className="guide-index-intro"
+          aria-label="Guide verification status"
+        >
+          <p>
+            AI-drafted; not human fact-checked. Details may be inaccurate or
+            outdated. Confirm requirements in the current official notice.
+          </p>
+        </aside>
         <ArticleBody
           sections={guide.sections}
           faqs={guide.faqs}
