@@ -14,7 +14,7 @@ export type SeoGuide = {
   relatedSlugs: string[]
 }
 
-export const seoGuides: SeoGuide[] = [
+const allSeoGuides: SeoGuide[] = [
   {
     slug: "photo-size-and-format-checklist",
     title: "Photo upload requirements: a practical size and format checklist",
@@ -1698,6 +1698,19 @@ export const seoGuides: SeoGuide[] = [
     ],
   },
 ]
+
+// These near-duplicate exam requirement guides are withdrawn until their
+// claims can be checked against current, cycle-specific official notices.
+const withdrawnExamGuideSlugs = new Set([
+  "ssc-exam-photo-signature-requirements",
+  "bank-exam-photo-signature-requirements",
+  "rrb-exam-photo-signature-requirements",
+  "nta-exam-photo-signature-requirements",
+])
+
+export const seoGuides: SeoGuide[] = allSeoGuides.filter(
+  (guide) => !withdrawnExamGuideSlugs.has(guide.slug),
+)
 
 export function getSeoGuide(slug: string) {
   return seoGuides.find((guide) => guide.slug === slug)

@@ -27,7 +27,6 @@ import type {
 } from "@/content"
 import { packSteps, type PackSlot, type SlotStatus } from "@/data"
 import { LanguageSwitcher, useI18n } from "@/i18n"
-import { ADSENSE_CLIENT } from "@/lib/ads"
 import { pageMeta, SeoHead, type SeoMeta } from "@/seo"
 
 const localizedRoutes = new Set([
@@ -176,7 +175,6 @@ export function AppShell() {
     </div>
   )
 }
-
 export function PackStepRail() {
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
@@ -506,42 +504,5 @@ export function CheckLine({
       </span>
       {children}
     </li>
-  )
-}
-
-export function AdSlot({
-  slot,
-  className = "",
-}: {
-  slot: string
-  className?: string
-}) {
-  useEffect(() => {
-    if (!slot) return
-    try {
-      const adsWindow = window as unknown as { adsbygoogle?: unknown[] }
-      adsWindow.adsbygoogle = adsWindow.adsbygoogle ?? []
-      adsWindow.adsbygoogle.push({})
-    } catch {
-      // AdSense is unavailable (blocked, offline, or not yet configured).
-    }
-  }, [slot])
-
-  if (!slot) return null
-
-  return (
-    <div className={`min-h-[6.5rem] ${className}`.trim()} aria-label="Advertisement">
-      <span className="mb-1 block text-[.68rem] uppercase tracking-[.04em] text-[var(--quiet)] [font-family:var(--font-mono)]">
-        Advertisement
-      </span>
-      <ins
-        className="adsbygoogle"
-        style={{ display: "block" }}
-        data-ad-client={ADSENSE_CLIENT}
-        data-ad-slot={slot}
-        data-ad-format="auto"
-        data-full-width-responsive="true"
-      />
-    </div>
   )
 }

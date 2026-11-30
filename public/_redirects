@@ -11,3 +11,9 @@
 /presets/rrb-alp /presets/railway-exams 301
 /presets/neet-ug /presets/nta-exams 301
 /presets/jee-main /presets/nta-exams 301
+
+# Withdrawn AI-drafted exam guides; family pages now explain the pause.
+/guides/ssc-exam-photo-signature-requirements /presets/ssc-exams 301
+/guides/bank-exam-photo-signature-requirements /presets/bank-exams 301
+/guides/rrb-exam-photo-signature-requirements /presets/railway-exams 301
+/guides/nta-exam-photo-signature-requirements /presets/nta-exams 301
