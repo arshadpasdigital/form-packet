@@ -3561,60 +3561,6 @@ export function HomePage() {
         </div>
       </section>
 
-      <section className="guide-teaser-section shell-width">
-        <div className="section-heading">
-          <span className="eyebrow">{t("home.presetsKicker")}</span>
-          <h2>{t("home.presetsTitle")}</h2>
-          <p>{t("home.presetsIntro")}</p>
-        </div>
-        <div className="guide-teaser-grid">
-          {examFamilies.slice(0, 3).map((family) => (
-            <Link
-              className="guide-teaser-card"
-              key={family.slug}
-              to="/presets/$slug"
-              params={{ slug: family.slug }}
-            >
-              <span className="guide-card-audience" lang={contentLang}>
-                {family.exams.length} exams
-              </span>
-              <h3 lang={contentLang}>{family.name}</h3>
-              <p lang={contentLang}>{family.description}</p>
-              <span className="text-link">{t("home.openPreset")} →</span>
-            </Link>
-          ))}
-        </div>
-        <Link className="text-link guide-index-link" to="/presets">
-          {t("home.allPresets")} →
-        </Link>
-      </section>
-
-      <section className="guide-teaser-section shell-width">
-        <div className="section-heading">
-          <span className="eyebrow">{t("home.guidesKicker")}</span>
-          <h2>{t("home.guidesTitle")}</h2>
-          <p>{t("home.guidesIntro")}</p>
-        </div>
-        <div className="guide-teaser-grid">
-          {seoGuides.slice(0, 3).map((guide) => (
-            <Link
-              className="guide-teaser-card"
-              key={guide.slug}
-              to="/guides/$slug"
-              params={{ slug: guide.slug }}
-            >
-              <span lang={contentLang}>{guide.audience}</span>
-              <h3 lang={contentLang}>{guide.title}</h3>
-              <p lang={contentLang}>{guide.summary}</p>
-              <span className="text-link">{t("home.readChecklist")} →</span>
-            </Link>
-          ))}
-        </div>
-        <Link className="text-link guide-index-link" to="/guides">
-          {t("home.allGuides")} →
-        </Link>
-      </section>
-
       <section className="privacy-section shell-width">
         <PrivacyNotice />
         <div className="privacy-detail">
@@ -4098,37 +4044,29 @@ export function PresetPage() {
 export function GuideIndexPage() {
   return (
     <PageFrame
-      title="Application file checklists and guides"
-      intro="AI-drafted checklists and explainers for common file-preparation tasks. Verify every requirement with the current official instructions."
+      title="Guides temporarily paused"
+      intro="FormPack has paused its application guides while a human review process is developed."
       seo={{
-        title: "Application file checklists and guides | FormPack",
+        title: "Guides temporarily paused | FormPack",
         description:
-          "AI-drafted FormPack guides are not human fact-checked and may be inaccurate or outdated.",
+          "FormPack application guides are temporarily unavailable while a human review process is developed.",
         path: "/guides",
         robots: "noindex,follow",
       }}
     >
       <div className="guide-index-intro">
         <p>
-          These guides are drafted with AI and published without human
-          fact-checking. They may be inaccurate or outdated. Use the current
-          official instructions for your exact application cycle.
+          Earlier guides were drafted with AI and published without human
+          fact-checking, so they may be inaccurate or out of date. We have
+          removed them from this site while we work on a reliable review
+          process. Use the current official instructions for your application.
         </p>
       </div>
-      <div className="guide-grid">
-        {seoGuides.map((guide) => (
-          <Link
-            className="guide-card"
-            key={guide.slug}
-            to="/guides/$slug"
-            params={{ slug: guide.slug }}
-          >
-            <span className="guide-card-audience">{guide.audience}</span>
-            <h2>{guide.title}</h2>
-            <p>{guide.description}</p>
-            <span className="text-link">Open guide →</span>
-          </Link>
-        ))}
+      <div className="guide-cta-actions">
+        <ActionLink to="/quick-tools">Use the file tools</ActionLink>
+        <ActionLink to="/contact" secondary>
+          Contact FormPack
+        </ActionLink>
       </div>
     </PageFrame>
   )
@@ -4141,123 +4079,33 @@ export function GuidePage() {
   if (!guide) return <NotFoundPage />
 
   const guidePath = `/guides/${guide.slug}`
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Article",
-        headline: guide.title,
-        description: guide.description,
-        url: `${SITE_URL}${guidePath}`,
-        datePublished: guide.updatedAt,
-        dateModified: guide.updatedAt,
-        publisher: {
-          "@type": "Organization",
-          name: SITE.name,
-          url: SITE_URL,
-        },
-        isPartOf: { "@type": "WebSite", name: SITE.name, url: SITE_URL },
-        about: guide.audience,
-      },
-      {
-        "@type": "FAQPage",
-        mainEntity: guide.faqs.map((faq) => ({
-          "@type": "Question",
-          name: faq.question,
-          acceptedAnswer: { "@type": "Answer", text: faq.answer },
-        })),
-      },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: "Home",
-            item: SITE_URL,
-          },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: "Guides",
-            item: `${SITE_URL}/guides`,
-          },
-          {
-            "@type": "ListItem",
-            position: 3,
-            name: guide.title,
-            item: `${SITE_URL}${guidePath}`,
-          },
-        ],
-      },
-    ],
-  }
 
   return (
     <PageFrame
-      title={guide.title}
-      intro={guide.summary}
+      title="This guide is temporarily unavailable"
+      intro="FormPack has paused this guide while a human review process is developed."
       seo={{
-        title: guide.seoTitle,
-        description: guide.description,
+        title: "Guide temporarily unavailable | FormPack",
+        description:
+          "This FormPack guide is temporarily unavailable while its content review process is improved.",
         path: guidePath,
-        type: "article",
         robots: "noindex,follow",
-        jsonLd,
       }}
     >
-      <article className="guide-article">
-        <div className="guide-article-meta">
-          <span>{guide.audience}</span>
-          <span>AI-drafted; not human fact-checked</span>
-          <span>Last updated {formatDate(guide.updatedAt)}</span>
-        </div>
-        <aside
-          className="guide-index-intro"
-          aria-label="Guide verification status"
-        >
-          <p>
-            AI-drafted; not human fact-checked. Details may be inaccurate or
-            outdated. Confirm requirements in the current official notice.
-          </p>
-        </aside>
-        <ArticleBody
-          sections={guide.sections}
-          faqs={guide.faqs}
-          sources={guide.sources}
-        />
-        <section className="guide-cta">
-          <h2>Ready to check a file?</h2>
-          <p>
-            FormPack measures format and size locally, then leaves visual
-            judgment with you.
-          </p>
-          <div className="guide-cta-actions">
-            <ActionLink to="/prepare">Prepare an application pack</ActionLink>
-            <ActionLink to="/quick-tools" secondary>
-              Use a quick tool
-            </ActionLink>
-          </div>
-        </section>
-        <nav className="related-guides" aria-label="Related guides">
-          <h2>Related checklists</h2>
-          <div>
-            {guide.relatedSlugs.map((relatedSlug) => {
-              const related = getSeoGuide(relatedSlug)
-              if (!related) return null
-              return (
-                <Link
-                  key={related.slug}
-                  to="/guides/$slug"
-                  params={{ slug: related.slug }}
-                >
-                  {related.title} →
-                </Link>
-              )
-            })}
-          </div>
-        </nav>
-      </article>
+      <div className="guide-index-intro">
+        <p>
+          This page previously contained an AI-drafted guide that was not
+          checked by a person against current official instructions. It has
+          been taken down because it could be inaccurate or out of date. Refer
+          to the current instructions from the relevant application authority.
+        </p>
+      </div>
+      <div className="guide-cta-actions">
+        <ActionLink to="/quick-tools">Use the file tools</ActionLink>
+        <ActionLink to="/contact" secondary>
+          Report a correction
+        </ActionLink>
+      </div>
     </PageFrame>
   )
 }
