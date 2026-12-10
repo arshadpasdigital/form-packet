@@ -26,6 +26,7 @@ export type ArticleContent = {
 
 export const SITE = {
   name: "FormPack",
+  author: "FormPack",
   url: "https://www.formpack.online",
   email: "support@formpack.online",
   updatedAt: "2026-10-20",
