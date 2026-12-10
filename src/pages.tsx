@@ -47,13 +47,11 @@ import {
   type ArticleContent,
 } from "@/content"
 import {
-  examFamilies,
   getExamFamily,
   getExamFamilyForExam,
 } from "@/exam-families"
 import {
   getExamPreset,
-  presetFieldHref,
   type ExamPreset,
 } from "@/exam-presets"
 import { useI18n } from "@/i18n"
@@ -78,8 +76,8 @@ import {
   type FitMode,
   type ImageOutputFormat,
 } from "@/lib/processing-client"
-import { SeoHead, SITE_URL } from "@/seo"
-import { getSeoGuide, seoGuides } from "@/seo-data"
+import { SeoHead } from "@/seo"
+import { getSeoGuide } from "@/seo-data"
 
 function buildRuleQuery(values: Record<string, string | undefined>) {
   const params = new URLSearchParams()
@@ -3762,281 +3760,11 @@ export function PresetPage() {
         </ul>
         <div className="guide-cta-actions">
           <ActionLink to="/prepare">Enter your requirements</ActionLink>
-          <ActionLink to="/quick-tools" secondary>Open quick tools</ActionLink>
+          <ActionLink to="/quick-tools" secondary>
+            Open quick tools
+          </ActionLink>
         </div>
       </section>
-    </PageFrame>
-  )
-
-  const familyPath = `/presets/${family.slug}`
-  const guideSlugs = [
-    ...new Set(family.exams.map((exam) => exam.guideSlug)),
-  ].filter((guideSlug): guideSlug is string => Boolean(guideSlug))
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Article",
-        headline: `${family.name} photo and signature requirements`,
-        description: family.description,
-        url: `${SITE_URL}${familyPath}`,
-        datePublished: family.updatedAt,
-        dateModified: family.updatedAt,
-        publisher: {
-          "@type": "Organization",
-          name: SITE.name,
-          url: SITE_URL,
-        },
-        isPartOf: { "@type": "WebSite", name: SITE.name, url: SITE_URL },
-        about: family.exams.map((exam) => exam.exam).join(", "),
-      },
-      {
-        "@type": "FAQPage",
-        mainEntity: family.faqs.map((faq) => ({
-          "@type": "Question",
-          name: faq.question,
-          acceptedAnswer: { "@type": "Answer", text: faq.answer },
-        })),
-      },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: "Home",
-            item: SITE_URL,
-          },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: "Exam presets",
-            item: `${SITE_URL}/presets`,
-          },
-          {
-            "@type": "ListItem",
-            position: 3,
-            name: family.name,
-            item: `${SITE_URL}${familyPath}`,
-          },
-        ],
-      },
-    ],
-  }
-
-  return (
-    <PageFrame
-      title={`${family.name} photo and signature requirements`}
-      intro={family.description}
-      seo={{
-        title: family.seoTitle,
-        description: family.description,
-        path: familyPath,
-        type: "article",
-        jsonLd,
-      }}
-    >
-      <article className="guide-article">
-        <div className="guide-article-meta">
-          <span>{family.exams.length} exams covered</span>
-          <span>Last updated {formatDate(family.updatedAt)}</span>
-        </div>
-
-        {family.intro.map((paragraph) => (
-          <p key={paragraph}>{paragraph}</p>
-        ))}
-
-        <section>
-          <h2>Exams covered</h2>
-          <ul>
-            {family.exams.map((exam) => (
-              <li key={exam.slug}>
-                <strong>{exam.exam}</strong> — {exam.authority} · {exam.cycle}.{" "}
-                {exam.summary}
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        {family.exams.map((exam) => (
-          <section key={exam.slug}>
-            <h2 id={`preset-rules-${exam.slug}`}>{exam.exam} upload rules</h2>
-            <div
-              className="preset-table-wrap"
-              tabIndex={0}
-              role="region"
-              aria-labelledby={`preset-rules-${exam.slug}`}
-            >
-              <table className="preset-table">
-                <caption className="sr-only">
-                  {exam.exam} upload rules
-                </caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Field</th>
-                    <th scope="col">Format</th>
-                    <th scope="col">Size</th>
-                    <th scope="col">Dimensions</th>
-                    <th scope="col">Prepare</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {exam.fields.map((field) => (
-                    <tr key={field.kind}>
-                      <td data-label="Field">
-                        <strong>{field.label}</strong>
-                        {field.notes ? <small>{field.notes}</small> : null}
-                      </td>
-                      <td data-label="Format">{field.format}</td>
-                      <td data-label="Size">
-                        {field.minKb}–{field.maxKb} KB
-                      </td>
-                      <td data-label="Dimensions">{field.dimensionsLabel}</td>
-                      <td data-label="Prepare">
-                        <a href={presetFieldHref(exam, field)}>
-                          {fieldActionLabel(field)} →
-                        </a>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <p className="preset-source">
-              <a
-                href={exam.source.url}
-                rel="noopener noreferrer"
-                target="_blank"
-              >
-                {exam.source.label}
-              </a>
-            </p>
-          </section>
-        ))}
-
-        <section>
-          <h2>What changes between these exams</h2>
-          <ul>
-            {family.differences.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-        </section>
-
-        <section>
-          <h2>How to prepare the files</h2>
-          <ol>
-            {family.steps.map((step) => (
-              <li key={step}>{step}</li>
-            ))}
-          </ol>
-        </section>
-
-        <section>
-          <h2>Why a correctly sized file still gets rejected</h2>
-          <ul>
-            {family.rejectionReasons.map((reason) => (
-              <li key={reason}>{reason}</li>
-            ))}
-          </ul>
-        </section>
-
-        <section>
-          <h2>Important notes</h2>
-          <ul>
-            {family.notes.map((note) => (
-              <li key={note}>{note}</li>
-            ))}
-          </ul>
-        </section>
-
-        <section>
-          <h2>Frequently asked questions</h2>
-          {family.faqs.map((faq) => (
-            <div className="faq-item" key={faq.question}>
-              <h3>{faq.question}</h3>
-              <p>{faq.answer}</p>
-            </div>
-          ))}
-        </section>
-
-        <section className="sources-list">
-          <h2>Sources and further reading</h2>
-          <ul>
-            {family.sources.map((source) => (
-              <li key={source.url}>
-                <a href={source.url} rel="noopener noreferrer" target="_blank">
-                  {source.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-          {guideSlugs.length ? (
-            <ul>
-              {guideSlugs.map((guideSlug) => {
-                const guide = seoGuides.find((item) => item.slug === guideSlug)
-                if (!guide) return null
-                return (
-                  <li key={guide.slug}>
-                    <Link
-                      to="/guides/$slug"
-                      params={{ slug: guide.slug }}
-                    >
-                      {guide.title}
-                    </Link>
-                  </li>
-                )
-              })}
-            </ul>
-          ) : null}
-        </section>
-
-        <section className="guide-cta">
-          <h2>Ready to prepare a file?</h2>
-          <p>
-            Use the values above, then compare the result with the current
-            official notice before uploading.
-          </p>
-          <div className="guide-cta-actions">
-            <a
-              className="action-link"
-              href={presetFieldHref(
-                family.exams[0],
-                family.exams[0].fields[0],
-              )}
-            >
-              <span>
-                {fieldActionLabel(family.exams[0].fields[0])}
-              </span>
-              <ArrowRight size={18} aria-hidden="true" />
-            </a>
-            <Link
-              className="action-link action-link-secondary"
-              to="/presets"
-            >
-              <span>Browse all exam families</span>
-              <ArrowRight size={18} aria-hidden="true" />
-            </Link>
-          </div>
-        </section>
-
-        <nav className="related-guides" aria-label="Related exam families">
-          <h2>Related exam families</h2>
-          <div>
-            {examFamilies
-              .filter((item) => item.slug !== family.slug)
-              .map((item) => (
-                <Link
-                  key={item.slug}
-                  to="/presets/$slug"
-                  params={{ slug: item.slug }}
-                >
-                  {item.name} →
-                </Link>
-              ))}
-          </div>
-        </nav>
-      </article>
     </PageFrame>
   )
 }
